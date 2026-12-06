@@ -1,4 +1,5 @@
 import EventEmitter from "events";
+import moment from "moment-timezone";
 
 import {Device} from "homey";
 
@@ -116,12 +117,7 @@ export class GridPriceFetcher extends EventEmitter {
         }
         this.clearUpdatePrice();
         if (seconds === undefined) {
-            const now = new Date();
-            const nextMidnight = new Date(now);
-            nextMidnight.setDate(now.getDate() + 1);
-            nextMidnight.setHours(0, 0, 0, 0);
-
-            seconds = (nextMidnight.getTime() - now.getTime()) / 1000 + 3;
+            seconds = secondsToNextLocalMidnight(this.getTimezone()) + 3;
         }
         this.logger.debug(`Grid Price Fetcher: update price in ${seconds} seconds`);
         this.updatePriceTimeout = this.device.homey.setTimeout(this.doUpdatePrice.bind(this), seconds * 1000);
@@ -153,8 +149,25 @@ export class GridPriceFetcher extends EventEmitter {
         }
     }
 
+    private getTimezone(): string | undefined {
+        try {
+            return this.device.homey.clock.getTimezone();
+        } catch (err) {
+            return undefined;
+        }
+    }
+
     private getFetchParameters() {
         const options = this.priceFetcherOptions.gridOptions!;
         return {options}
     }
 }
+
+/**
+ * Seconds until the next midnight in the given timezone (Homey apps run in UTC, so the local time must be explicit).
+ */
+export const secondsToNextLocalMidnight = (timezone?: string, now: moment.Moment = moment()): number => {
+    const local = timezone ? now.clone().tz(timezone) : now.clone();
+    const nextMidnight = local.clone().add(1, 'day').startOf('day');
+    return (nextMidnight.valueOf() - now.valueOf()) / 1000;
+};
