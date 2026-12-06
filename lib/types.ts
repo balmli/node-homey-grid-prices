@@ -6,12 +6,22 @@ export interface GridSettings {
     gridCapacity10_15: number;
     gridCapacity15_20: number;
     gridCapacity20_25: number;
+    /** Optional tiers above 25 kW. 0 or missing: the 20-25 kW price is used. */
+    gridCapacity25_50?: number;
+    gridCapacity50_75?: number;
+    gridCapacity75_100?: number;
+    gridCapacity100_plus?: number;
     gridCapacityAverage: string;
 
     gridEnergyDay: number;
     gridEnergyNight: number;
     gridEnergyLowWeekends: boolean;
+    /** Low price on Norwegian public holidays. */
     gridEnergyLowHoliday?: boolean;
+    /** Hour (local time) when the day price starts. Default 6. */
+    gridEnergyDayStart?: number;
+    /** Hour (local time) when the day price ends. Default 22. */
+    gridEnergyDayEnd?: number;
 }
 
 export type GridSettingsList = GridSettings[];
